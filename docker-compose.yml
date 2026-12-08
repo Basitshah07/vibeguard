@@ -1,0 +1,44 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: vibeguard-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+
+  backend:
+    build: ./backend
+    container_name: vibeguard-backend
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-me-to-a-long-random-string-at-least-32-chars}
+      MONGODB_URL: mongodb://mongo:27017
+      DATABASE_NAME: ${DATABASE_NAME:-vibeguard}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      FRONTEND_URL: http://localhost:3000
+      DATA_DIR: /app/data
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # ALLOW_PRIVATE_SCAN_TARGETS: "1"  # local testing only — never in production
+    volumes:
+      - backend_data:/app/data
+    depends_on:
+      - mongo
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    container_name: vibeguard-frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo_data:
+  backend_data:

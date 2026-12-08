@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  VibeGuard theme background — professional SaaS look.
+  Light (default): near-white slate with a faint indigo/violet tint at the top.
+  Dark (.dark on <html>): deep slate-950 with a subtle radial indigo glow.
+  Both share the same faint fine-grid overlay so the app feels like one
+  product in either theme. The background lives on a fixed body::before
+  layer so it never scrolls or interferes with content.
+*/
+:root {
+  --vg-bg-base: #f6f7fb;
+  --vg-text: #0f172a; /* slate-900 */
+  --vg-field-bg: #ffffff; /* input background, light */
+  --vg-placeholder: #94a3b8; /* slate-400 */
+  --vg-glow-1: rgba(99, 102, 241, 0.10); /* indigo-500, faint */
+  --vg-glow-2: rgba(139, 92, 246, 0.07); /* violet-500, fainter */
+  --vg-grid-line: rgba(15, 23, 42, 0.045); /* slate-900 at low opacity */
+}
+
+html.dark {
+  --vg-bg-base: #020617; /* slate-950 */
+  --vg-text: #f1f5f9; /* slate-100 */
+  --vg-field-bg: #0f172a; /* slate-900, matches dark input bg */
+  --vg-placeholder: #64748b; /* slate-500 */
+  --vg-glow-1: rgba(99, 102, 241, 0.16);
+  --vg-glow-2: rgba(139, 92, 246, 0.08);
+  --vg-grid-line: rgba(148, 163, 184, 0.055); /* slate-400 at low opacity */
+}
+
+body {
+  @apply antialiased;
+  background-color: var(--vg-bg-base);
+  color: var(--vg-text);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/*
+  Animation helpers (launch polish). Keyframes live in tailwind.config.ts
+  (animate-fade-up / animate-fade-in / animate-pulse-glow); these delay
+  utilities stagger entrances, and .score-ring-fg animates the scan-score
+  ring filling on mount. All of it is disabled under prefers-reduced-motion
+  at the bottom of this file.
+*/
+.animation-delay-100 { animation-delay: 0.1s; }
+.animation-delay-200 { animation-delay: 0.2s; }
+.animation-delay-300 { animation-delay: 0.3s; }
+.animation-delay-400 { animation-delay: 0.4s; }
+.animation-delay-500 { animation-delay: 0.5s; }
+.animation-delay-600 { animation-delay: 0.6s; }
+
+.score-ring-fg {
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Respect users who prefer reduced motion: no entrances, glows or fills. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+  Form-control safeguard (UX fix): form controls must NEVER depend on
+  inherited color. Some class strings once omitted a text color, and
+  Chrome/Safari autofill repaints fields with its own light background
+  while keeping the inherited (light, in dark mode) text color — making
+  typed/autofilled credentials effectively invisible. These base rules
+  pin every input/textarea/select to the theme text color and restyle
+  autofill to match the field, so invisible text cannot recur even if
+  a future class string forgets the explicit text utilities.
+*/
+@layer base {
+  input,
+  textarea,
+  select {
+    color: var(--vg-text);
+    caret-color: var(--vg-text);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--vg-placeholder);
+    opacity: 1;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--vg-text);
+    caret-color: var(--vg-text);
+    -webkit-box-shadow: 0 0 0 1000px var(--vg-field-bg) inset;
+    box-shadow: 0 0 0 1000px var(--vg-field-bg) inset;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+}
+
+/* Fixed background layer: soft gradient glow + subtle fine grid. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, var(--vg-glow-1), transparent 60%),
+    radial-gradient(40rem 24rem at 85% -5%, var(--vg-glow-2), transparent 60%),
+    linear-gradient(var(--vg-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--vg-grid-line) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+}
