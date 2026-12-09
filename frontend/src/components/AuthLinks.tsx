@@ -36,7 +36,7 @@ export default function AuthLinks() {
       <button
         type="button"
         onClick={logout}
-        className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+        className="rounded-[4px] border border-[#cfc2a6] px-3.5 py-2 text-sm font-semibold transition hover:border-[#b3352b] hover:text-[#b3352b] dark:border-[#3a2f26]"
       >
         Log out
       </button>
@@ -47,13 +47,13 @@ export default function AuthLinks() {
     <div className="flex items-center gap-2">
       <Link
         href="/login"
-        className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+        className="rounded-[4px] px-3.5 py-2 text-sm font-semibold transition hover:text-[#b3352b]"
       >
         Log in
       </Link>
       <Link
         href="/register"
-        className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm shadow-indigo-600/20 transition hover:shadow-md hover:brightness-110"
+        className="rounded-[4px] bg-[#b3352b] px-3.5 py-2 text-sm font-bold text-[#fffdf7] shadow-sm transition hover:bg-[#8f2a22]"
       >
         Register
       </Link>
