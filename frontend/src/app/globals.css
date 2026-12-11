@@ -3,31 +3,31 @@
 @tailwind utilities;
 
 /*
-  VibeGuard theme — "paper & ink" editorial style (redesign v3).
-  Light (default): warm cream paper, ink text, brick-red accent, hairline
-  warm borders and a faint fine-grid overlay — like a printed audit report.
-  Dark (.dark on <html>): warm charcoal with the same red accent.
-  The background lives on a fixed body::before layer so it never scrolls
-  or interferes with content.
+  VibeGuard theme background — professional SaaS look.
+  Light (default): near-white slate with a faint indigo/violet tint at the top.
+  Dark (.dark on <html>): deep slate-950 with a subtle radial indigo glow.
+  Both share the same faint fine-grid overlay so the app feels like one
+  product in either theme. The background lives on a fixed body::before
+  layer so it never scrolls or interferes with content.
 */
 :root {
-  --vg-bg-base: #f6f1e6; /* warm cream paper */
-  --vg-text: #211a15; /* warm ink */
-  --vg-field-bg: #fffdf7; /* input background, light */
-  --vg-placeholder: #a2937d;
-  --vg-glow-1: rgba(179, 53, 43, 0.07); /* brick red, faint */
-  --vg-glow-2: rgba(176, 125, 43, 0.05); /* ochre, fainter */
-  --vg-grid-line: rgba(33, 26, 21, 0.05);
+  --vg-bg-base: #f6f7fb;
+  --vg-text: #0f172a; /* slate-900 */
+  --vg-field-bg: #ffffff; /* input background, light */
+  --vg-placeholder: #94a3b8; /* slate-400 */
+  --vg-glow-1: rgba(99, 102, 241, 0.10); /* indigo-500, faint */
+  --vg-glow-2: rgba(139, 92, 246, 0.07); /* violet-500, fainter */
+  --vg-grid-line: rgba(15, 23, 42, 0.045); /* slate-900 at low opacity */
 }
 
 html.dark {
-  --vg-bg-base: #171310; /* warm charcoal */
-  --vg-text: #f3ead9;
-  --vg-field-bg: #211a15;
-  --vg-placeholder: #8a7a63;
-  --vg-glow-1: rgba(179, 53, 43, 0.14);
-  --vg-glow-2: rgba(176, 125, 43, 0.06);
-  --vg-grid-line: rgba(243, 234, 217, 0.05);
+  --vg-bg-base: #020617; /* slate-950 */
+  --vg-text: #f1f5f9; /* slate-100 */
+  --vg-field-bg: #0f172a; /* slate-900, matches dark input bg */
+  --vg-placeholder: #64748b; /* slate-500 */
+  --vg-glow-1: rgba(99, 102, 241, 0.16);
+  --vg-glow-2: rgba(139, 92, 246, 0.08);
+  --vg-grid-line: rgba(148, 163, 184, 0.055); /* slate-400 at low opacity */
 }
 
 body {
@@ -38,7 +38,7 @@ body {
 }
 
 /*
-  Animation helpers. Keyframes live in tailwind.config.ts
+  Animation helpers (launch polish). Keyframes live in tailwind.config.ts
   (animate-fade-up / animate-fade-in / animate-pulse-glow); these delay
   utilities stagger entrances, and .score-ring-fg animates the scan-score
   ring filling on mount. All of it is disabled under prefers-reduced-motion
@@ -69,11 +69,13 @@ body {
 
 /*
   Form-control safeguard (UX fix): form controls must NEVER depend on
-  inherited color. Chrome/Safari autofill repaints fields with its own
-  background while keeping inherited text color — making typed or
-  autofilled credentials effectively invisible. These base rules pin
-  every input/textarea/select to the theme text color and restyle
-  autofill to match the field.
+  inherited color. Some class strings once omitted a text color, and
+  Chrome/Safari autofill repaints fields with its own light background
+  while keeping the inherited (light, in dark mode) text color — making
+  typed/autofilled credentials effectively invisible. These base rules
+  pin every input/textarea/select to the theme text color and restyle
+  autofill to match the field, so invisible text cannot recur even if
+  a future class string forgets the explicit text utilities.
 */
 @layer base {
   input,
@@ -102,7 +104,7 @@ body {
   }
 }
 
-/* Fixed background layer: soft warm glow + subtle fine grid. */
+/* Fixed background layer: soft gradient glow + subtle fine grid. */
 body::before {
   content: "";
   position: fixed;
