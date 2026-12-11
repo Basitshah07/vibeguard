@@ -1,94 +1,52 @@
-# VibeGuard — AI-Assisted Application Security & Pre-Deployment Vulnerability Assessment
+<div align="center">
 
-**Build with AI. Review with VibeGuard. Deploy with greater confidence.**
+# 🛡️ VibeGuard
 
-VibeGuard (SRS v1.0) helps developers, students and indie hackers find security
-problems in their apps **before** deployment. Submit a website URL, a public
-Git repository, or a ZIP of your code — VibeGuard scans it with built-in
-security engines, explains every finding in plain language, gives you a
-0–100 security score, and produces a downloadable PDF report.
+### Build with AI. Review with VibeGuard. Deploy with greater confidence.
 
-> **Stack correction vs. the SRS:** the SRS listed "Mongoose" with a Python
-> backend — Mongoose is a Node.js ODM and cannot run from Python. This build
-> uses **Motor** (the official async MongoDB driver for Python). Everything
-> else follows the SRS: Next.js + TypeScript + Tailwind frontend, FastAPI
-> backend, MongoDB database.
+**AI-assisted application security & pre-deployment vulnerability assessment**
 
----
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)](https://www.typescriptlang.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.12-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Motor-47A248?logo=mongodb)](https://www.mongodb.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3-38B2AC?logo=tailwindcss)](https://tailwindcss.com/)
 
-## Run it in VS Code
-
-### Option A — Docker Compose (full stack, recommended)
-
-```bash
-cp .env.example .env        # edit SECRET_KEY to a long random string
-docker compose up --build
-```
-
-- Frontend: http://localhost:3000
-- API: http://localhost:8000/api/health · interactive docs at http://localhost:8000/docs
-- MongoDB: localhost:27017
-
-### Option B — Two terminals (no Docker)
-
-Terminal 1 — backend (with real MongoDB running locally, **or** the in-memory
-dev mode below so it runs even without MongoDB):
-
-```bash
-cd backend
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip
-cp ../.env.example .env
-.venv/bin/uvicorn app.main:app --reload --port 8000
-# No MongoDB? Dev mode (data is kept in memory only, resets on restart):
-#   USE_IN_MEMORY_DB=1 .venv/bin/uvicorn app.main:app --port 8000
-```
-
-Terminal 2 — frontend:
-
-```bash
-cd frontend
-npm install
-echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
-npm run dev        # http://localhost:3000
-```
-
-Then: register an account → **New project** (website / Git repo / ZIP) →
-open the project → **Start scan** → watch the scan page (it refreshes itself)
-→ read findings with plain-language explanations → **Download PDF report**.
-
-> The in-memory store is an *explicit* dev/test fallback (`USE_IN_MEMORY_DB=1`
-> or `TESTING=1`). Production always uses Motor + MongoDB.
+</div>
 
 ---
 
-## What is implemented (SRS traceability)
+AI coding tools write fast — but they also leak API keys, ship SQL injection,
+and forget security headers. **VibeGuard scans your app before deployment**,
+explains every problem in plain language, gives you a **0–100 security score**,
+and produces a downloadable PDF report.
 
-| SRS item | Implementation |
+Built for developers, CS students, indie hackers, startups and vibe coders who
+want a security review they can actually understand — no pentesting background
+required.
+
+## ✨ What it does
+
+Submit your app **three ways** — a website URL, a public Git repository, or a
+ZIP of your code — and VibeGuard runs six checks in one scan:
+
+| Engine | What it catches |
 |---|---|
-| FR-01 Auth | Register/login/logout, bcrypt hashing, JWT, password-reset flow, per-user ownership on every endpoint |
-| FR-02 Dashboard | Totals, Critical/High/Medium/Low counts, recent scans, latest project scores |
-| FR-03 Submission | Website URL · public Git repo (shallow clone at scan time, timeout + size caps) · ZIP upload (`.zip` only, 50 MB upload / 200 MB uncompressed / 5000-file caps, zip-slip & absolute-path rejection) |
-| FR-04 Scan types | `source_code` / `website` / `combined` — combined is rejected unless the project has both inputs |
-| FR-05 Code scan | Built-in pattern engine for Python, JS, TS, Java, PHP, HTML/CSS: SQL injection, XSS, command execution / eval, insecure deserialization, weak crypto, disabled TLS verification, debug mode, wildcard CORS |
-| FR-06 Secrets | Regex + entropy detection (AWS keys, `sk-` keys, GitHub/Slack/Google tokens, DB URLs with passwords, private keys, hardcoded assignments). **Full secrets are never stored** — evidence is masked (`sk--****-****-1234`) before it touches the database, the API, or the PDF |
-| FR-07 Dependencies | Parses `package.json`, `package-lock.json`, `requirements.txt`, `pyproject.toml`, `pom.xml`, `composer.json`; queries the **OSV API** per pinned dependency. If OSV is unreachable, the scan records a coverage limitation — it never invents vulnerabilities |
-| FR-08 Website scan | Safe GET-only checks: HTTPS availability, TLS certificate validity, HSTS / CSP / X-Content-Type-Options / X-Frame-Options, cookie Secure/HttpOnly/SameSite, Server-header disclosure, directory-listing signature, exposed `/.env`, `/.git/config`, `/.aws/credentials`, config backups |
-| FR-09 Severity | Critical / High / Medium / Low / Info on every finding |
-| FR-10 Score | Formula below |
-| FR-11 Explanations | Deterministic knowledge base per vulnerability type: simple + technical explanation, impact, remediation, secure code example. Optional LLM enrichment (see below) |
-| FR-12 Report | PDF (ReportLab): project + scan info, score, coverage & limitations, severity summary, per-finding details with masked evidence, recommendations. `GET /api/scans/{id}/report`, owner only |
-| FR-13 History | Scan history pages + `GET /api/scans/{id}/compare/{other_id}` → new / resolved / persistent findings |
-| FR-14 Statuses | `pending → running → completed / failed`, plus `queued`/`cancelled`; scans run asynchronously via FastAPI BackgroundTasks |
+| 🔍 **Source-code scan** | SQL injection, XSS, `eval`/command execution, insecure deserialization, weak crypto, disabled TLS verification, debug mode, wildcard CORS (Python, JS, TS, Java, PHP, HTML/CSS) |
+| 🔑 **Secret detection** | Leaked AWS keys, `sk-` API keys, GitHub/Slack/Google tokens, DB URLs with passwords, private keys. Secrets are **masked before storage** — the full value never touches the database, API, or PDF |
+| 📦 **Dependency check** | Parses `package.json`, `requirements.txt`, `pyproject.toml`, `pom.xml`, `composer.json` and checks every pinned library against the [OSV vulnerability database](https://osv.dev/) |
+| 🌐 **Website scan** | Safe, read-only checks: HTTPS & TLS validity, HSTS / CSP / X-Content-Type-Options / X-Frame-Options, cookie flags, exposed `/.env`, `/.git/config`, directory listing |
+| 💬 **Plain-language explanations** | Every finding explained twice — in simple words for beginners, and in technical depth — with impact and a secure code example |
+| 📄 **PDF reports & history** | Professional report per scan, scan history, and comparison (new / resolved / persistent findings) |
 
-**Security of the platform itself (SRS §9):** authorization confirmation is
-required for every project ("I own or have permission to scan this target");
-website/repo URLs pass an SSRF guard — non-http(s) schemes, `localhost`, and
-hosts resolving to private/loopback/link-local/metadata IPs are rejected;
-uploaded ZIPs are traversal-checked; untrusted code is **never executed** —
-it is only read as text; scanner HTTP clients ignore ambient proxy env vars.
+### Example result
 
-## Security score formula (FR-10)
+A deliberately vulnerable sample app (hardcoded AWS key, SQL injection,
+`eval()` on user input, MD5 password hashing, debug mode on) scored
+**33/100 with 7 findings** — 1 Critical, 4 High, 2 Medium — each with a
+plain-English explanation and fix code.
+
+## 🔢 Security score
 
 ```
 score = max(0, round(100 − Σ deduction(severity) × confidence_factor))
@@ -99,140 +57,111 @@ confidence:  high ×1.0 · medium ×0.8 · low ×0.5
 A score of 100 means *no issues were found by the checks that ran* — it is
 **not** proof that an application is completely secure.
 
-## AI explanations — honest note (FR-11)
+## 🚀 Quick start
 
-Default mode is a **built-in knowledge base** (no AI key needed): every
-explanation is generated only for a finding a scanner actually produced, from
-that finding's evidence. If `OPENAI_API_KEY` (or `LLM_API_KEY`) is set, the
-simple explanation may additionally be rephrased by the LLM (model
-`gpt-4o-mini`); only the finding title/type and the KB text are sent — never
-source code or secrets — and any LLM failure silently falls back to the
-knowledge-base text.
+### Option A — Docker Compose (full stack)
 
-## API summary
+```bash
+cp .env.example .env        # set SECRET_KEY to a long random string
+docker compose up --build
+```
+
+- Frontend: http://localhost:3000
+- API docs: http://localhost:8000/docs
+
+### Option B — Two terminals (no Docker)
+
+```bash
+# Terminal 1 — backend
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+USE_IN_MEMORY_DB=1 .venv/bin/uvicorn app.main:app --port 8000
+# (in-memory dev mode — data resets on restart; omit the env var to use MongoDB)
+
+# Terminal 2 — frontend
+cd frontend
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Then: register → **New project** (website / Git repo / ZIP) → **Start scan** →
+read findings → **Download PDF report**.
+
+## 🏗️ Architecture
+
+```
+frontend/  Next.js 15 (App Router) + TypeScript + Tailwind CSS
+           Landing · Login/Register · Dashboard · Projects · Scan reports
+           Light/dark themes, live scan polling, findings, compare, PDF
+backend/   FastAPI (Python 3.12)
+           app/routers/     auth · dashboard · projects · scans
+           app/scanners/    secrets · code patterns · dependencies (OSV)
+                            website checks · explanations · orchestrator
+           app/services/    safe ZIP extraction · repo clone · PDF reports
+           app/db/          Motor + MongoDB (production)
+                            in-memory store (explicit dev/test fallback)
+```
+
+**Security of the platform itself:** every project requires an ownership /
+permission confirmation; target URLs pass an SSRF guard (private, loopback and
+metadata addresses are rejected); ZIP uploads are traversal-checked
+(zip-slip, size and file-count caps); untrusted code is **never executed** —
+it is only read as text; auth uses bcrypt + JWT with per-user ownership on
+every endpoint.
+
+## 🧪 Tests
+
+```bash
+cd backend && .venv/bin/python -m pytest -q     # 19 tests
+cd frontend && npm run build                   # production build
+```
+
+Coverage includes auth & ownership, SSRF rejection, zip-slip rejection,
+scan-type validation, an end-to-end ZIP → scan → findings → score → PDF flow
+(verifying secrets never appear in API or PDF), scan comparison, and a website
+scan against a local test server.
+
+## 📡 API summary
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/auth/register` · `/api/auth/login` · `/api/auth/logout` | Auth (FR-01) |
-| POST | `/api/auth/password-reset/request` · `/confirm` | Password reset |
-| GET | `/api/dashboard` | FR-02 dashboard data |
-| POST | `/api/projects` | Create website/repository/combined project |
-| POST | `/api/projects/upload` | Create project from ZIP (multipart) |
-| GET | `/api/projects` · `/api/projects/{id}` · `/api/projects/{id}/scans` | Projects + their scans |
-| POST | `/api/scans` | Start a scan (async) |
-| GET | `/api/scans` · `/api/scans/{id}` | Scan history / status |
-| GET | `/api/scans/{id}/findings` | Findings with explanations |
+| POST | `/api/auth/register` · `/api/auth/login` · `/api/auth/logout` | Authentication |
+| GET | `/api/dashboard` | Totals, severity counts, recent scans |
+| POST | `/api/projects` · `/api/projects/upload` | Create project (URL/repo · ZIP) |
+| GET | `/api/projects` · `/api/projects/{id}` | Projects and their scans |
+| POST | `/api/scans` | Start an async scan |
+| GET | `/api/scans/{id}` · `/api/scans/{id}/findings` | Status and findings |
 | GET | `/api/scans/{id}/compare/{other_id}` | New / resolved / persistent |
 | GET | `/api/scans/{id}/report` | Download PDF report |
-| POST | `/api/scans/{id}/cancel` | Cancel a scan |
 
-Interactive OpenAPI docs: http://localhost:8000/docs
+Interactive OpenAPI docs at http://localhost:8000/docs when running locally.
 
-## Tests
+## ⚠️ Honest limitations
 
-```bash
-cd backend
-.venv/bin/python -m pytest -q     # 19 tests
-```
-
-Covers Phase 1 auth/dashboard/ownership **plus**: authorization-confirmation
-enforcement, zip-slip rejection, non-ZIP rejection, oversized-archive
-rejection, SSRF private-URL rejection, scan-type validation, an end-to-end
-ZIP → scan → findings (secret/SQLi/weak-crypto) → score < 100 → PDF (`%PDF`,
-secret never present in API or PDF), scan comparison, cross-user 404s, and a
-website scan against a local test server (missing headers / insecure cookie /
-plain HTTP findings).
-
-Frontend production build:
-
-```bash
-cd frontend && npm install && npm run build
-```
-
-## Architecture
-
-```
-frontend/  Next.js 15 (App Router) + TypeScript + Tailwind
-           / (public landing page) /login /register /dashboard /projects
-           /projects/new /projects/[id] /scans /scans/[id]
-           (polling, findings, compare, PDF) + custom 404 + light/dark themes
-backend/   FastAPI
-           app/routers/     auth, dashboard, projects, scans
-           app/scanners/    secrets, code_scan, deps (OSV), website,
-                            explanations (KB + optional LLM), orchestrator
-           app/services/    source (ZIP/clone), reporting (PDF)
-           app/db/store.py  MongoStore (Motor, production) |
-                            InMemoryStore (explicit tests/dev only)
-           data/            uploaded ZIP extractions + repo clones (DATA_DIR)
-```
-
-Scans execute as background tasks in the API process — a deliberate Phase-1
-simplicity choice; a Celery/RQ worker is the natural scaling step.
-
-## Deploy / Launch
-
-The app is launch-ready as three hosted pieces: **frontend on Vercel**,
-**backend on Render or Railway**, **database on MongoDB Atlas** (free tier).
-
-### 1. MongoDB Atlas (database)
-
-1. Create a free cluster at https://www.mongodb.com/atlas (M0 free tier is enough).
-2. Database Access → create a database user with a strong password.
-3. Network Access → allow your backend host (or `0.0.0.0/0` to start).
-4. Connect → Drivers → copy the connection string, e.g.
-   `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/vibeguard?retryWrites=true&w=majority`
-   — this is your `MONGODB_URL`.
-
-### 2. Backend — Render (or Railway)
-
-- New Web Service from this repo, root directory `backend/`
-  (Railway: same settings; it also reads `backend/Dockerfile` if you prefer Docker).
-- Build command: `pip install -r requirements.txt`
-- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Environment variables:
-  - `SECRET_KEY` — a long random string (at least 32 characters; generate one,
-    never reuse the example value)
-  - `MONGODB_URL` — the Atlas connection string from step 1
-  - `DATABASE_NAME=vibeguard`
-  - `FRONTEND_URL` — your deployed frontend origin, e.g. `https://vibeguard.vercel.app`
-    (the backend's CORS allows exactly this origin — no trailing slash)
-
-### 3. Frontend — Vercel
-
-- Import this repo into Vercel and set the **root directory to `frontend/`**
-  (framework preset: Next.js — no build settings to change).
-- Environment variable: `NEXT_PUBLIC_API_URL` — your deployed backend origin,
-  e.g. `https://vibeguard-api.onrender.com` (no trailing slash).
-- Deploy. Then go back to the backend and make sure `FRONTEND_URL` matches the
-  final Vercel domain exactly (including any custom domain), and redeploy the backend.
-
-### Pre-launch checklist
-
-- [ ] `SECRET_KEY` changed to a long random value, set only in the host's env settings (never committed)
-- [ ] `.env` files are **not** committed anywhere (`.gitignore` already covers them)
-- [ ] `FRONTEND_URL` (backend) and `NEXT_PUBLIC_API_URL` (frontend) point at each other's real deployed origins
-- [ ] `USE_IN_MEMORY_DB` / `TESTING` are **unset** in production — production must use MongoDB
-- [ ] `ALLOW_PRIVATE_SCAN_TARGETS` is **unset** in production (it weakens SSRF protection)
-- [ ] Custom domain attached on Vercel + backend host; HTTPS is automatic on Vercel/Render/Railway —
-      confirm both open over `https://` and that login works end-to-end on the real domain
-- [ ] Register a test account on the live site, run one ZIP scan and one website scan, download the PDF
-
-## Honest limitations
-
-- **MongoDB was not tested live in the build environment** (no Mongo server
-  or Docker there). The Motor `MongoStore` implements the same store
-  interface as the fully tested in-memory store; the first live check is
-  `docker compose up` on your machine.
 - The code scanner is **pattern-based** (like a lightweight linter), not a
   full data-flow analyzer — it can miss subtle issues and occasionally flag a
-  safe pattern for review. Semgrep/Bandit/Gitleaks/Trivy binaries are *not*
-  required; the built-in engines are the guaranteed path.
-- Dependency checking needs network access to `api.osv.dev`; offline scans
-  record the limitation in the coverage summary instead of guessing.
-- Password-reset **email delivery** is not wired (no SMTP provider chosen);
-  the flow works end-to-end, and in testing/in-memory mode only, the reset
-  token is returned in the response so the flow can be exercised.
-- `ALLOW_PRIVATE_SCAN_TARGETS=1` exists for local testing only (e.g. scanning
-  your own `localhost` app) and must never be enabled in production.
-- Private Git repositories are not supported (public http(s) clone only);
-  JWT logout is client-side token discard (no server denylist).
+  safe pattern for review.
+- Dependency checks need network access to `api.osv.dev`; offline scans record
+  the limitation in the coverage summary instead of guessing.
+- Explanations come from a built-in knowledge base by default; optional LLM
+  rephrasing is available with `OPENAI_API_KEY` (only finding titles and KB
+  text are sent — never source code or secrets).
+- Private Git repositories are not supported yet (public http(s) clone only).
+- Password-reset email delivery is not wired to an SMTP provider yet.
+
+## 🤝 Responsible use
+
+Only scan applications you own or have explicit permission to test. VibeGuard
+performs safe, read-only checks — no exploitation, no destructive testing, no
+unauthorized access. A clean scan is a strong signal, not a guarantee.
+
+---
+
+<div align="center">
+
+**VibeGuard** — find the problems before your users do.
+
+Built by [Basit Shah](https://github.com/Basitshah07)
+
+</div>
