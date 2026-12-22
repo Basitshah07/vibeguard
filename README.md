@@ -25,6 +25,22 @@ Built for developers, CS students, indie hackers, startups and vibe coders who
 want a security review they can actually understand — no pentesting background
 required.
 
+## 📸 Screenshots
+
+Real screens from the running app (live at https://vibeguard-delta-olive.vercel.app):
+
+![VibeGuard home](docs/screenshots/home.svg)
+
+*Home — submit a website URL, public Git repo, or ZIP for scanning.*
+
+![Scan report](docs/screenshots/scan-report.svg)
+
+*Scan report — 0–100 security score with findings explained in plain language.*
+
+![Projects with scores](docs/screenshots/projects.svg)
+
+*Project history with security scores.*
+
 ## ✨ What it does
 
 Submit your app **three ways** — a website URL, a public Git repository, or a
